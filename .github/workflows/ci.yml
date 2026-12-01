@@ -39,9 +39,11 @@ jobs:
 
       - name: Confirm launcher and install.sh are executable in git
         run: |
-          modes="$(git ls-files -s install.sh bin/proc-indicator | awk '{print $1}' | sort -u)"
-          echo "git modes: $modes"
-          test "$modes" = "100755"
+          for path in install.sh bin/proc-indicator; do
+            mode="$(git ls-files -s -- "$path" | awk '{print $1}')"
+            echo "git mode $path: ${mode:-MISSING}"
+            test "$mode" = "100755"
+          done
 
       - name: Compile Python sources (syntax only, does not import GTK)
         run: python -m compileall -q -f proc_indicator
@@ -138,7 +140,8 @@ jobs:
       - name: Run tests/test_core.py
         env:
           PYTHONPATH: ${{ github.workspace }}
-        run: python3 -m unittest discover -s tests -v
+        # Use the system interpreter so apt-installed python3-gi is visible.
+        run: /usr/bin/python3 -m unittest discover -s tests -v
 
   release:
     name: GitHub Release
@@ -156,7 +159,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Build source archive
         run: |
@@ -166,9 +169,16 @@ jobs:
           ls -la "${NAME}.tar.gz"
           echo "ASSET=${NAME}.tar.gz" >> "$GITHUB_ENV"
 
-      - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@v3
+      - name: Create draft GitHub Release and upload archive
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: ${{ env.ASSET }}
           generate_release_notes: true
           fail_on_unmatched_files: true
+          overwrite_files: true
+          draft: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          draft: false
