@@ -120,12 +120,11 @@ jobs:
               )
           PY
 
-  # Only runs if tests/test_core.py is present in the repo.
-  # A copy of the unpublished local tests lives in this draft at optional/tests/test_core.py.
-  # It needs PyGObject/GLib (not a display, not GTK4, not KWin).
+  # tests/test_core.py is in the repo. Needs PyGObject/GLib
+  # (not a display, not GTK4, not KWin).
+  # hashFiles() is not allowed in a job-level if, so this job always runs.
   unit-core:
     name: Core unit tests (no display)
-    if: hashFiles('tests/test_core.py') != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
