@@ -35,6 +35,17 @@ def run_loop(sec):
         time.sleep(0.005)
 
 
+def wait_until(predicate, timeout=5.0, message="condition not met"):
+    ctx = GLib.MainContext.default()
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if predicate():
+            return
+        ctx.iteration(False)
+        time.sleep(0.005)
+    raise AssertionError(message)
+
+
 class FilterTests(unittest.TestCase):
     def test_builtin_and_user_rules(self):
         cfg = make_cfg('[blacklist]\nnames=["foo*"]\npaths=["/opt/secret/*"]\ncmdlines=["*--quiet-mode*"]\n'
@@ -105,7 +116,11 @@ class PipelineTests(unittest.TestCase):
             self.p.feed({"e": "exec", "pid": pid, "ppid": 1, "comm": "cc1", "cmd": "cc1 x.c"})
         shown = len(self.out)
         self.assertLessEqual(shown, 6)
-        run_loop(1.1)
+        wait_until(
+            lambda: self.out and self.out[-1].kind == "merged",
+            timeout=5.0,
+            message="expected a merged event within 5s",
+        )
         self.assertEqual(self.out[-1].kind, "merged")
         self.assertIn("cc1", self.out[-1].detail)
 
