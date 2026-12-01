@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# Local builds of the netlink helper (install.sh writes to ~/.local)
+/helper/proc-events-helper
+/proc-events-helper
+*.o
+
+# Packaging leftovers
+/dist/
+*.tar.gz
+*.tar.xz
