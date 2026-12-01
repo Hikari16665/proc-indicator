@@ -1,0 +1,30 @@
+name: 缺陷反馈
+description: 卡片不出现、无法点击穿透、安装失败等
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请尽量说明桌面环境。完整的图形界面问题在 GitHub Actions 里没法自动复现。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 例如 1.0.0，或源码的 commit。
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 系统与桌面
+      description: 发行版、Plasma 版本、Wayland 还是 X11。
+      placeholder: Arch / Plasma 6 / Wayland
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 期望结果、实际结果，以及终端里启动时的提示（例如 netlink 自检、回退到轮询）。
+    validations:
+      required: true
